@@ -1,0 +1,22 @@
+# Built packages and local copies (not part of the source)
+Redow.zip
+*.zip
+build/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Local settings and secrets
+.env
+.env.*
+*.key
+*.pem
+*.token
+secrets/
+
+# Recovered files and test images (never commit phone data)
+Redow_recovered/
+Redow_carved/
+*.img
+*.dd
