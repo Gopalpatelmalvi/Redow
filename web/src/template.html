@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hyv-type" content="tool">
+<meta name="hyv-layout" content="document">
+<meta name="hyv-look" content="own">
+<meta name="color-scheme" content="light dark">
+<title>Redow web: phone se deleted files wapas lo</title>
+<style>
+/* Layout: one quiet working column. The phone status and the scan results are the first thing you see,
+   the setup steps and honest limits sit under them, and nothing decorative competes with the file list. */
+:root {
+  --bg: #f3f6f4; --surface: #ffffff; --surface-2: #eaf0ed; --ink: #17201d; --muted: #536059; --line: #d5dfd9;
+  --accent: #0c6656; --accent-ink: #ffffff; --accent-soft: #d7ebe5;
+  --ok: #17733a; --ok-soft: #dcefe2; --warn: #8a5a00; --warn-soft: #f7ebcf; --bad: #a3271f; --bad-soft: #f6dcd9; --off: #5e6b66; --off-soft: #e3e9e6;
+  --focus: #0c6656;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-hyv-theme="light"]) {
+    --bg: #101614; --surface: #17201d; --surface-2: #1d2a26; --ink: #e5eee9; --muted: #a2b3ac; --line: #2c3c36;
+    --accent: #5cc4ab; --accent-ink: #0b1714; --accent-soft: #1d3a33;
+    --ok: #6fd08f; --ok-soft: #173424; --warn: #f0c26a; --warn-soft: #3a2e12; --bad: #ff9a90; --bad-soft: #3d1c19; --off: #aab9b2; --off-soft: #25302c;
+    --focus: #5cc4ab;
+  }
+}
+:root[data-hyv-theme="dark"] {
+  --bg: #101614; --surface: #17201d; --surface-2: #1d2a26; --ink: #e5eee9; --muted: #a2b3ac; --line: #2c3c36;
+  --accent: #5cc4ab; --accent-ink: #0b1714; --accent-soft: #1d3a33;
+  --ok: #6fd08f; --ok-soft: #173424; --warn: #f0c26a; --warn-soft: #3a2e12; --bad: #ff9a90; --bad-soft: #3d1c19; --off: #aab9b2; --off-soft: #25302c;
+  --focus: #5cc4ab;
+}
+* { box-sizing: border-box; }
+html { font-size: clamp(16px, calc(14px + .25vw), 18px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-text); line-height: 1.5; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.75rem; letter-spacing: -.01em; }
+h2 { font-size: 1.2rem; }
+p { margin: 0; text-wrap: pretty; }
+.wrap { width: min(100% - 32px, 1040px); margin-inline: auto; padding: 24px 0 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.label { font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.head { display: grid; gap: 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid-2 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > span { font-size: .875rem; color: var(--muted); }
+input[type="text"], select {
+  font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 8px; min-height: 44px; padding: 8px 12px; width: 100%; min-width: 0;
+}
+input[type="file"] { font: inherit; color: var(--ink); min-height: 44px; width: 100%; max-width: 100%; min-width: 0; }
+button, .btn {
+  font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+button.ghost { background: transparent; color: var(--accent); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; font-weight: 600; border-radius: 999px; padding: 6px 14px; min-height: 36px;
+  background: var(--off-soft); color: var(--off); font-variant-numeric: tabular-nums;
+}
+.pill::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.pill[data-state="connected"] { background: var(--ok-soft); color: var(--ok); }
+.pill[data-state="needs-allow"], .pill[data-state="connecting"], .pill[data-state="busy"] { background: var(--warn-soft); color: var(--warn); }
+.pill[data-state="error"], .pill[data-state="unsupported"] { background: var(--bad-soft); color: var(--bad); }
+.notice { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; color: var(--muted); }
+.notice.warn { border-color: var(--warn); color: var(--ink); }
+.notice.bad { border-color: var(--bad); color: var(--ink); }
+ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: .9375rem; }
+th { font-size: .8125rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--surface-2); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; }
+td.check, th.check { width: 44px; }
+.name { font-family: var(--font-data); font-size: .9375rem; word-break: break-all; }
+.place { font-size: .8125rem; color: var(--muted); }
+.count { font-variant-numeric: tabular-nums; }
+.preview { display: grid; gap: 10px; justify-items: start; }
+.preview img { max-width: 100%; max-height: 60vh; height: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); }
+.log { font-size: .9375rem; color: var(--ink); min-height: 1.5em; }
+.log p + p { margin-top: 4px; }
+.field { min-width: 0; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.kinds label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.hidden { display: none !important; }
+.results-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: baseline; }
+.carve-row { display: grid; gap: 8px; grid-template-columns: 1fr; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.carve-row:last-child { border-bottom: 0; }
+@media (min-width: 640px) {
+  .carve-row { grid-template-columns: 1fr auto; align-items: center; }
+  .wrap { padding-top: 32px; }
+}
+@media (min-width: 900px) {
+  .wrap { gap: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="card head">
+    <p class="label">Redow web</p>
+    <h1>Phone se deleted files wapas lo</h1>
+    <p class="muted">Ye browser mein chalta hai, kuch install nahi karna. Files sirf aapke computer aur phone ke beech jaati hain. Kahin upload nahi hoti.</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-phone">
+    <div class="row" style="justify-content: space-between">
+      <h2 id="h-phone">Phone ka status</h2>
+      <span id="pill" class="pill" data-state="disconnected" role="status" aria-live="polite">Phone judaa nahi hai</span>
+    </div>
+    <p id="status-text" class="muted" aria-live="polite"></p>
+    <div class="row">
+      <button id="btn-connect" type="button">Phone connect karo</button>
+    </div>
+    <div id="status-error" class="notice warn hidden" role="alert"></div>
+    <details id="setup" open>
+      <summary>Phone taiyaar karne ke step</summary>
+      <ol class="steps" style="margin-top: 10px">
+        <li>Settings, About phone mein jaao, Build number par 7 baar tap karo. Developer options khul jayenge.</li>
+        <li>Developer options mein USB debugging on karo.</li>
+        <li>Phone ko data wali USB cable se lagao. Sirf charging wali cable kaam nahi karti.</li>
+        <li>Phone par "Allow USB debugging" aaye to Allow dabao, aur "Always allow" par tick karo.</li>
+        <li>Chrome ya Edge mein ye page kholo. Agar computer par adb.exe chal raha ho, to Command Prompt mein <code>adb kill-server</code> chalao, phir "Phone connect karo" dabao.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-scan">
+    <div class="head">
+      <h2 id="h-scan">1. Phone scan karo</h2>
+      <p class="muted small">Trash, .trashed- files, thumbnails, WhatsApp media aur app cache dekhta hai. Bina root ke jo mil sakta hai, wahi dikhega.</p>
+    </div>
+    <div class="grid-2">
+      <label class="field"><span>Saal</span>
+        <select id="year"></select>
+      </label>
+      <label class="field"><span>Tareekh kis se dekhni hai</span>
+        <select id="basis">
+          <option value="file">File ki tareekh</option>
+          <option value="trash">Trash mein daalne ki tareekh</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <button id="btn-scan" type="button" disabled>Phone scan karo</button>
+      <span id="scan-note" class="muted small"></span>
+    </div>
+  </section>
+
+  <section id="results" class="card hidden" aria-labelledby="h-results">
+    <div class="results-meta">
+      <h2 id="h-results">2. Files chuno</h2>
+      <p class="count" id="count-line"></p>
+    </div>
+    <div class="row">
+      <button id="btn-all" type="button" class="ghost">Sab chuno</button>
+      <button id="btn-none" type="button" class="ghost">Sab hatao</button>
+      <span class="muted small" id="sel-line"></span>
+    </div>
+    <div class="scroll" style="max-height: 440px; overflow-y: auto">
+      <table>
+        <thead>
+          <tr>
+            <th class="check"><span class="hidden">chuno</span></th>
+            <th>Naam</th>
+            <th class="num">Size</th>
+            <th>Tareekh</th>
+            <th>Type</th>
+            <th><span class="hidden">dekho</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="muted hidden">Is saal ke liye koi file nahi mili. Saal ya tareekh wala option badal ke dekho.</p>
+  </section>
+
+  <section id="preview-box" class="card hidden" aria-labelledby="h-preview">
+    <h2 id="h-preview">Dekho</h2>
+    <div class="preview" id="preview"></div>
+  </section>
+
+  <section id="actions" class="card hidden" aria-labelledby="h-actions">
+    <h2 id="h-actions">3. Chuni hui files ka kya karein</h2>
+    <div class="grid-2">
+      <div class="field">
+        <button id="btn-zip" type="button">Zip mein download karo</button>
+        <p class="muted small">Ek zip file, computer par.</p>
+      </div>
+      <div class="field">
+        <button id="btn-each" type="button" class="ghost">Ek-ek karke download karo</button>
+        <p class="muted small">Browser har file ke liye pooch sakta hai.</p>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field"><span>Phone ka folder jahan wapas daalna hai (/sdcard/ se shuru)</span>
+        <input id="phone-dir" type="text" value="/sdcard/Pictures/Redow-Recovered/" spellcheck="false" autocomplete="off">
+      </label>
+      <p class="muted small">Kabhi bhi purani file overwrite nahi hogi. Naam same ho to " (2)" lagega.</p>
+    </div>
+    <div class="row">
+      <button id="btn-restore" type="button">Phone mein wapas daalo</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-deep">
+    <div class="head">
+      <h2 id="h-deep">Gehri khoj: backup ya disk image mein file dhoondo</h2>
+      <p class="muted small">Ek image file chuno (jaise .img ya .bin, ya kisi backup ki file). Ye sirf padhta hai, kuch likhta nahi. Har file ka chunk seedha file se padha jaata hai.</p>
+    </div>
+    <label class="field"><span>Image file chuno</span>
+      <input id="deep-file" type="file">
+    </label>
+    <div class="kinds" role="group" aria-label="Kaun si files dhoondni hain">
+      <label><input type="checkbox" value="jpg" checked> JPG photo</label>
+      <label><input type="checkbox" value="png" checked> PNG photo</label>
+      <label><input type="checkbox" value="pdf" checked> PDF</label>
+      <label><input type="checkbox" value="mp4" checked> MP4 video</label>
+    </div>
+    <div class="row">
+      <button id="btn-deep" type="button" disabled>Dhoondo</button>
+      <button id="btn-cancel" type="button" class="ghost hidden">Ruko</button>
+    </div>
+    <p id="deep-progress" class="muted small" aria-live="polite"></p>
+    <div id="deep-results"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-limits">
+    <h2 id="h-limits">Sach baat: kya ho sakta hai, kya nahi</h2>
+    <ul class="plain">
+      <li>Bina root ke, phone ki internal memory se jo file delete hui, use zyadatar cases mein wapas nahi laa sakte.</li>
+      <li>Pehle ye jagah dekho: Google Photos ka Bin (Recently deleted), Files by Google ka trash, Gallery app ka Recycle bin, aur WhatsApp ka media folder.</li>
+      <li>Phone par Redow sirf padhta hai. Kuch likhta sirf tab hai jab aap "Phone mein wapas daalo" dabate ho.</li>
+      <li>Page reload hone par naya key banta hai, to phone phir se "Allow" pooch sakta hai.</li>
+      <li>Ye USB wala hissa abhi asli phone par test nahi hua hai. Pehli baar kuch ajeeb lage to batana.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-log">
+    <h2 id="h-log">Log</h2>
+    <div id="log" class="log" aria-live="polite"></div>
+  </section>
+
+</main>
+<script>
+/*APP_SCRIPT*/
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "redow-build",
+  "version": "1.0.0",
+  "description": "Redow web build",
+  "scripts": {
+    "test": "node --test test/logic.test.mjs",
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@yume-chan/adb": "^2.6.4",
+    "@yume-chan/adb-credential-web": "^2.1.0",
+    "@yume-chan/adb-daemon-webusb": "^2.3.2",
+    "@yume-chan/stream-extra": "^2.6.1",
+    "@yume-chan/struct": "^2.3.2",
+    "esbuild": "^0.28.2"
+  }
+}
